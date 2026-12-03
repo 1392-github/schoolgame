@@ -13,8 +13,6 @@ public class HomeUIManager : MonoBehaviour
     [SerializeField] RectTransform fullBar;
     [SerializeField] TextMeshProUGUI nameText;
     [SerializeField] HomeGameManager gameManager;
-    [SerializeField] GameObject dialog;
-    [SerializeField] TextMeshProUGUI dialogText;
     [SerializeField] GameObject upgradeButton;
     [SerializeField] Transform upgradeScroll;
     [SerializeField] UpgradePreview upgradePreview;
@@ -171,12 +169,6 @@ public class HomeUIManager : MonoBehaviour
         GameData.time = GameData.time.Date + new TimeSpan(GameData.time.Hour >= 8 ? 1 : 0, 8, 0, 0);
         UpdateTimeUI();
         gameManager.StartDay();
-    }
-    public void OpenDialog(string text)
-    {
-        dialog.SetActive(true);
-        dialog.transform.SetAsLastSibling();
-        dialogText.text = text;
     }
     public void UpdateXPDisplay()
     {

@@ -14,7 +14,7 @@ public static class ItemScripts
         {
             if (GameData.time.TimeOfDay >= new TimeSpan(7, 0, 0) && GameData.time.TimeOfDay <= new TimeSpan(8, 0, 0))
             {
-                if (uiManager != null) uiManager.OpenDialog("이 아이템은 7시 ~ 8시까지 사용할 수 없습니다");
+                Util.Message("이 아이템은 7시 ~ 8시까지 사용할 수 없습니다");
                 return false;
             }
         }
@@ -22,7 +22,7 @@ public static class ItemScripts
         {
             if (GameData.time.TimeOfDay >= new TimeSpan(7, 0, 0) && GameData.time.TimeOfDay <= new TimeSpan(14, 50, 0))
             {
-                if (uiManager != null) uiManager.OpenDialog("이 아이템은 7시 ~ 14시 50분까지 사용할 수 없습니다");
+                Util.Message("이 아이템은 7시 ~ 14시 50분까지 사용할 수 없습니다");
                 return false;
             }
         }

@@ -518,7 +518,7 @@ public class Player : MonoBehaviour
             }
             if (dpos == new Vector3(0, 0, 1))
             {
-                OpenDialog($"Error : wrong door ID [{doorID}]");
+                Util.Message($"Error : wrong door ID [{doorID}]");
             }
             switch (doorDirection)
             {
@@ -552,12 +552,6 @@ public class Player : MonoBehaviour
     public void Down(bool hold)
     {
         down = hold;
-    }
-    public void OpenDialog(string text)
-    {
-        dialog.SetActive(true);
-        dialog.transform.SetAsLastSibling();
-        dialogText.text = text;
     }
     public void SendMessage(string text)
     {
@@ -646,7 +640,7 @@ public class Player : MonoBehaviour
     {
         if (GameData.money < GameData.items[id].cost)
         {
-            OpenDialog("돈이 부족합니다");
+            Util.Message("돈이 부족합니다");
             return;
         }
         GameData.money -= GameData.items[id].cost;
@@ -899,7 +893,7 @@ public class Player : MonoBehaviour
     {
         if (GameData.quest.Count >= GameData.maxQuest)
         {
-            OpenDialog($"최대 퀘스트 수({GameData.maxQuest}개)에 도달했습니다");
+            Util.Message($"최대 퀘스트 수({GameData.maxQuest}개)에 도달했습니다");
             return;
         }
         Quest1 q1 = GameData.pendingQuest[currentQuestLevel];
@@ -922,7 +916,7 @@ public class Player : MonoBehaviour
         }
         else
         {
-            OpenDialog("돈이 부족합니다");
+            Util.Message("돈이 부족합니다");
         }
     }
     public void UpdateQuestList()

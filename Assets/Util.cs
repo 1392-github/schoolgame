@@ -101,4 +101,12 @@ public static class Util
         }
         return text + ((last - 0xac00) % 28 == 0 ? josa2 : josa1);
     }
+    public static void Confirm(string message, Action onConfirm)
+    {
+        TopCanvas.instance.Confirm(message, onConfirm);
+    }
+    public static void Message(string message)
+    {
+        TopCanvas.instance.Message(message);
+    }
 }

@@ -19,10 +19,6 @@ public class UniversityUIManager : MonoBehaviour
     [SerializeField] Color[] chanceColor;
     [SerializeField] GameObject cannotApply;
     [SerializeField] TextMeshProUGUI cannotApplyReasonText;
-    [SerializeField] GameObject applicationConfirm;
-    [SerializeField] TextMeshProUGUI applicationConfirmText;
-    [SerializeField] GameObject applicationFailed;
-    [SerializeField] TextMeshProUGUI applicationFailedText;
     [SerializeField] Image[] applicatedUniversitiesBackground;
     [SerializeField] TextMeshProUGUI[] applicatedUniversitiesText;
     [SerializeField] TextMeshProUGUI allFailChanceText;
@@ -41,8 +37,6 @@ public class UniversityUIManager : MonoBehaviour
     [SerializeField] TextMeshProUGUI countdownText;
     [SerializeField] TextMeshProUGUI countdownStoryText;
     [SerializeField] AudioClip countdownClip;
-    [SerializeField] GameObject registerObject;
-    [SerializeField] TextMeshProUGUI registerText;
 
     AdmissionType admissionType;
     int selectedUniv;
@@ -302,64 +296,54 @@ public class UniversityUIManager : MonoBehaviour
         audioSource = GetComponent<AudioSource>();
         UpdateResult();
     }
-    void Fail(string message)
-    {
-        applicationFailedText.text = message;
-        applicationConfirm.SetActive(false);
-        applicationFailed.SetActive(true);
-    }
     public void ClickApplication(int university)
     {
         if (UniversityManager.appliedUniversityCount >= 3)
         {
-            Fail("이미 3개를 지원했습니다.");
+            Util.Message("이미 3개를 지원했습니다.");
             return;
         }
         if (UniversityManager.appliedUniversities.Contains(university))
         {
-            Fail("이미 지원한 대학입니다.");
+            Util.Message("이미 지원한 대학입니다.");
             return;
         }
         int group = UniversityManager.universityAdmissionInfo[university].regularGroup;
         int groupUniv = UniversityManager.appliedUniversities[group];
         if (admissionType == AdmissionType.Regular && groupUniv != -1)
         {
-            Fail($"{UniversityManager.regularGroupNames[group]}군에 이미 {UniversityManager.universities[groupUniv].name}대학교를 지원했습니다.");
+            Util.Message($"{UniversityManager.regularGroupNames[group]}군에 이미 {UniversityManager.universities[groupUniv].name}대학교를 지원했습니다.");
             return;
         }
         if (admissionType == AdmissionType.Early && (GameData.time < UniversityManager.universityAdmissionInfo[university].earlyApplicationStartDay || GameData.time >= UniversityManager.universityAdmissionInfo[university].earlyApplicationEndDay))
         {
-            Fail("해당 대학교의 수시 지원 기간이 아닙니다.");
+            Util.Message("해당 대학교의 수시 지원 기간이 아닙니다.");
             return;
         }
         if (GameData.money < 30000)
         {
-            Fail("전형료(30,000원)가 부족합니다.");
+            Util.Message("전형료(30,000원)가 부족합니다.");
             return;
         }
         int score = UniversityManager.GetAdmissionScore(admissionType, university);
         int chance = UniversityManager.GetChance(university, score);
         selectedUniv = university;
-        applicationConfirmText.text = $"\"{UniversityManager.universities[university].name}대학교\"에 지원하겠습니까?\n\n전형 점수: {score}\n합격 확률: <color=#{ColorUtility.ToHtmlStringRGB(GetChanceColor(chance))}>{chance}%</color>";
-        applicationFailed.SetActive(false);
-        applicationConfirm.SetActive(true);
-    }
-    public void ClickApplicationOK()
-    {
-        UniversityManager.admissionType = admissionType;
-        if (admissionType == AdmissionType.Early)
+        Util.Confirm($"\"{UniversityManager.universities[university].name}대학교\"에 지원하겠습니까?\n\n전형 점수: {score}\n합격 확률: <color=#{ColorUtility.ToHtmlStringRGB(GetChanceColor(chance))}>{chance}%</color>", () =>
         {
-            UniversityManager.appliedUniversities[UniversityManager.appliedUniversityCount] = selectedUniv;
-        }
-        else
-        {
-            UniversityManager.appliedUniversities[UniversityManager.universityAdmissionInfo[selectedUniv].regularGroup] = selectedUniv;
-        }
-        GameData.money -= 30000;
-        UniversityManager.appliedUniversityCount++;
-        applicationConfirm.SetActive(false);
-        UpdateAdmissionList();
-        UpdateResult();
+            UniversityManager.admissionType = admissionType;
+            if (admissionType == AdmissionType.Early)
+            {
+                UniversityManager.appliedUniversities[UniversityManager.appliedUniversityCount] = selectedUniv;
+            }
+            else
+            {
+                UniversityManager.appliedUniversities[UniversityManager.universityAdmissionInfo[selectedUniv].regularGroup] = selectedUniv;
+            }
+            GameData.money -= 30000;
+            UniversityManager.appliedUniversityCount++;
+            UpdateAdmissionList();
+            UpdateResult();
+        });
     }
     IEnumerator Countdown()
     {
@@ -436,22 +420,18 @@ public class UniversityUIManager : MonoBehaviour
         int fee = UniversityManager.universities[univ].registerFee;
         if (GameData.time >= GameData.graduationDate)
         {
-            Fail("안타깝게도, 등록 기간이 지났습니다.");
+            Util.Message("안타깝게도, 등록 기간이 지났습니다.");
         }
         if (GameData.money < fee)
         {
-            Fail($"등록금({fee:N0}원)이 부족합니다.");
+            Util.Message($"등록금({fee:N0}원)이 부족합니다.");
             return;
         }
         selectedUniv = univ;
-        registerText.text = $"\"{UniversityManager.universities[univ].name}대학교\"에 최종 등록하겠습니까?\n\n등록금: {fee:N0}원";
-        registerObject.SetActive(true);
-    }
-    public void RegisterConfirm()
-    {
-        GameData.money -= UniversityManager.universities[selectedUniv].registerFee;
-        UniversityManager.finalUniversity = selectedUniv;
-        registerObject.SetActive(false);
-        UpdateResult();
+        Util.Confirm($"\"{UniversityManager.universities[univ].name}대학교\"에 최종 등록하겠습니까?\n\n등록금: {fee:N0}원", () => {
+            GameData.money -= UniversityManager.universities[selectedUniv].registerFee;
+            UniversityManager.finalUniversity = selectedUniv;
+            UpdateResult();
+        });
     }
 }

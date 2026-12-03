@@ -99,7 +99,7 @@ public class StatUpgrade : MonoBehaviour
         }
         if (GameData.exp < xp)
         {
-            uiManager.OpenDialog("XP가 부족합니다");
+            Util.Message("XP가 부족합니다");
             return;
         }
         GameData.exp -= xp;
