@@ -1,0 +1,88 @@
+using System.IO;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.SceneManagement;
+
+public class SelectSaveManager : MonoBehaviour
+{
+    [SerializeField] Transform saveList;
+    [SerializeField] GameObject save;
+    [SerializeField] Button[] menuButtons;
+    public SaveItem selectedSave;
+    public string selected;
+    T GetSaveFile<T>() where T : SaveFile0
+    {
+        return JsonUtility.FromJson<T>(File.ReadAllText(Path.Join(Application.persistentDataPath, "saves", selected)));
+    }
+    public void SetButton(bool value)
+    {
+        foreach (Button button in menuButtons)
+        {
+            button.interactable = value;
+        }
+    }
+    void Start()
+    {
+        foreach (string file in Directory.GetFiles(Path.Join(Application.persistentDataPath, "saves")))
+        {
+            SaveItem save = Instantiate(this.save, saveList).GetComponent<SaveItem>();
+            save.saveName = Path.GetFileName(file);
+            save.manager = this;
+            save.Display();
+        }
+    }
+    public void Play()
+    {
+        GameData.saveName = selected;
+        int version = GetSaveFile<SaveFile0>().version;
+        SaveFile0 save;
+        if (version < 8)
+        {
+            Util.Message("우리들의 학교생활 1.0~20 - 21~ 간의 호환은 지원되지 않습니다. 해당 파일을 플레이하려면 1.0~20 버전을 이용해 주세요.");
+            return;
+        }
+        else if (version == 8)
+        {
+            save = GetSaveFile<SaveFile8>();
+        }
+        else
+        {
+            Util.Message($"호환되지 않는 버전입니다.\n{GetSaveFile<SaveFile0>().versionName} 이상의 버전으로 플레이해 주세요.");
+            return;
+        }
+        SaveFile8 save2 = (SaveFile8)save;
+        GameData.Load(save2);
+        string scene;
+        if (save2.introCompleted)
+        {
+            if (GameData.currentScene == "Home")
+            {
+                scene = "HomeScene";
+            }
+            else
+            {
+                scene = "GlobalScene";
+            }
+        }
+        else
+        {
+            scene = "IntroScene";
+        }
+        SceneManager.LoadScene(scene);
+    }
+    public void Delete()
+    {
+        Util.Confirm($"정말로 \"{selected}\" 파일을 삭제하시겠습니까?", () =>
+        {
+            File.Delete(Path.Join(Application.persistentDataPath, "saves", selected));
+            string studentCardPhoto = Path.Join(Application.persistentDataPath, "studentCardPhoto", selected);
+            if (File.Exists(studentCardPhoto))
+            {
+                File.Delete(studentCardPhoto);
+            }
+            selected = null;
+            SetButton(false);
+            Destroy(selectedSave.gameObject);
+        });
+    }
+}

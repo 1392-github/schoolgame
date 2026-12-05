@@ -5,13 +5,8 @@ using UnityEngine;
 [System.Serializable]
 public class SaveFile8 : SaveFile0
 {
-    public string time;
     public string timeSpeed;
     public bool introCompleted;
-    public string name;
-    public string school;
-    public int birth;
-    public int playthrough;
     public int money;
     public long exp;
     public long[] studyExp;
