@@ -92,6 +92,7 @@ public static class GameData
     #endregion
     #region 상수들
     public const int worldBookCount = 4;
+    public static readonly char[] bannedCharInSaveName = { '\\', '/', ':', '*', '?', '"', '<', '>', '|' };
     #endregion
     #region 강화 정보 속성
     public static long needExpForLvUP => (long)(30 * Mathf.Pow(1.07f, stat[0]));

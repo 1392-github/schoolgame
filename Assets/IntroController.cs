@@ -20,7 +20,6 @@ public class IntroController : MonoBehaviour
     string saveName;
     int nowYear;
     bool inputCompleted;
-    readonly char[] bannedChar = { '\\', '/', ':', '*', '?', '"', '<', '>', '|' };
 
     // Start is called before the first frame update
     void Start()
@@ -122,7 +121,7 @@ public class IntroController : MonoBehaviour
             InputText("학생부 명칭(저장 파일 명칭)은?", saveName);
             yield return StartCoroutine(HiddenLevelModeCheck());
             saveName = input.text.Trim();
-            if (saveName.IndexOfAny(bannedChar) >= 0)
+            if (saveName.IndexOfAny(GameData.bannedCharInSaveName) >= 0)
             {
                 yield return StartCoroutine(TypeText($"[{schoolName} 교장] 학생부 이름에는 \\, /, :, *, ?, \", <, >, |는 못 쓴다고!\n"));
                 continue;

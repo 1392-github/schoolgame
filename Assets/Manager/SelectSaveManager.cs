@@ -10,6 +10,7 @@ public class SelectSaveManager : MonoBehaviour
     [SerializeField] Button[] menuButtons;
     public SaveItem selectedSave;
     public string selected;
+    public bool inEdit;
     T GetSaveFile<T>() where T : SaveFile0
     {
         return JsonUtility.FromJson<T>(File.ReadAllText(Path.Join(Application.persistentDataPath, "saves", selected)));
@@ -69,6 +70,12 @@ public class SelectSaveManager : MonoBehaviour
             scene = "IntroScene";
         }
         SceneManager.LoadScene(scene);
+    }
+    public void Edit()
+    {
+        inEdit = true;
+        SetButton(false);
+        selectedSave.Edit();
     }
     public void Delete()
     {
