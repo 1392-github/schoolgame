@@ -2,6 +2,9 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+#if UNITY_STANDALONE_WIN
+using SFB;
+#endif
 
 public class SelectSaveManager : MonoBehaviour
 {
@@ -11,9 +14,11 @@ public class SelectSaveManager : MonoBehaviour
     public SaveItem selectedSave;
     public string selected;
     public bool inEdit;
+    public string selectedPath;
+    readonly ExtensionFilter[] extensionFilter = {new ExtensionFilter("모든 파일", "")};
     T GetSaveFile<T>() where T : SaveFile0
     {
-        return JsonUtility.FromJson<T>(File.ReadAllText(Path.Join(Application.persistentDataPath, "saves", selected)));
+        return JsonUtility.FromJson<T>(File.ReadAllText(selectedPath));
     }
     public void SetButton(bool value)
     {
@@ -81,7 +86,7 @@ public class SelectSaveManager : MonoBehaviour
     {
         Util.Confirm($"정말로 \"{selected}\" 파일을 삭제하시겠습니까?", () =>
         {
-            File.Delete(Path.Join(Application.persistentDataPath, "saves", selected));
+            File.Delete(selectedPath);
             string studentCardPhoto = Path.Join(Application.persistentDataPath, "studentCardPhoto", selected);
             if (File.Exists(studentCardPhoto))
             {
@@ -91,5 +96,17 @@ public class SelectSaveManager : MonoBehaviour
             SetButton(false);
             Destroy(selectedSave.gameObject);
         });
+    }
+    public void Export()
+    {
+#if UNITY_STANDALONE_WIN
+        string path = StandaloneFileBrowser.SaveFilePanel("내보낼 경로 선택", "", selected, extensionFilter);
+        if (path != "")
+        {
+            File.Copy(selectedPath, path, true);
+        }
+#elif UNITY_ANDROID
+        NativeFilePicker.ExportFile(selectedPath);
+#endif
     }
 }

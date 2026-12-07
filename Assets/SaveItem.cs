@@ -92,6 +92,7 @@ public class SaveItem : MonoBehaviour
             manager.selectedSave.backgroundImage.color = Color.white;
         }
         manager.selected = saveName;
+        manager.selectedPath = Path.Join(Application.persistentDataPath, "saves", saveName);
         manager.selectedSave = this;
         manager.SetButton(true);
         backgroundImage.color = new Color32(192, 192, 192, 255);
