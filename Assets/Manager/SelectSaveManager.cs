@@ -15,7 +15,6 @@ public class SelectSaveManager : MonoBehaviour
     public string selected;
     public bool inEdit;
     public string selectedPath;
-    readonly ExtensionFilter[] extensionFilter = {new ExtensionFilter("모든 파일", "")};
     T GetSaveFile<T>() where T : SaveFile0
     {
         return JsonUtility.FromJson<T>(File.ReadAllText(selectedPath));
@@ -100,13 +99,62 @@ public class SelectSaveManager : MonoBehaviour
     public void Export()
     {
 #if UNITY_STANDALONE_WIN
-        string path = StandaloneFileBrowser.SaveFilePanel("내보낼 경로 선택", "", selected, extensionFilter);
+        string path = StandaloneFileBrowser.SaveFilePanel("내보낼 경로 선택", "", selected, "");
         if (path != "")
         {
             File.Copy(selectedPath, path, true);
         }
 #elif UNITY_ANDROID
         NativeFilePicker.ExportFile(selectedPath);
+#endif
+    }
+    public void Import()
+    {
+        if (inEdit)
+        {
+            return;
+        }
+#if UNITY_STANDALONE_WIN
+        string[] paths = StandaloneFileBrowser.OpenFilePanel("가져올 경로 선택", "", "", false);
+        if (paths.Length > 0)
+        {
+            string path = paths[0];
+            string name = Path.GetFileName(path);
+            string newSaveName = name;
+            int i = 1;
+            while (File.Exists(Path.Join(Application.persistentDataPath, "saves", newSaveName)))
+            {
+                i++;
+                newSaveName = name + i.ToString();
+            }
+            File.Copy(path, Path.Join(Application.persistentDataPath, "saves", newSaveName));
+            SaveItem save = Instantiate(this.save, saveList).GetComponent<SaveItem>();
+            save.saveName = newSaveName;
+            save.manager = this;
+            save.Display();
+            save.Select();
+        }
+#elif UNITY_ANDROID
+        NativeFilePicker.PickFile((path) =>
+        {
+            if (path != null)
+            {
+                string name = Path.GetFileName(path);
+                string newSaveName = name;
+                int i = 1;
+                while (File.Exists(Path.Join(Application.persistentDataPath, "saves", newSaveName)))
+                {
+                    i++;
+                    newSaveName = name + i.ToString();
+                }
+                File.Copy(path, Path.Join(Application.persistentDataPath, "saves", newSaveName));
+                SaveItem save = Instantiate(this.save, saveList).GetComponent<SaveItem>();
+                save.saveName = newSaveName;
+                save.manager = this;
+                save.Display();
+                save.Select();
+            }
+        });
 #endif
     }
 }
